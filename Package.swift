@@ -14,13 +14,11 @@ let package = Package(
         .library(name: "Ratio Test Support", targets: ["Ratio Test Support"]),
     ],
     traits: [
-        .trait(name: "Bit", description: "Bit Pack integration", enabledTraits: ["Ordinal"]),
         .trait(name: "Ordinal", description: "Ordinal Ratio integration"),
         .trait(name: "Difference", description: "Difference Ratio integration"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
-        .package(url: "https://github.com/rule-codes/bit", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
         .package(url: "https://github.com/rule-codes/division", branch: "main"),
@@ -50,22 +48,6 @@ let package = Package(
     ],
     targets: [
         .testTarget(
-            name: "Ratio Bit Integration Tests",
-            dependencies: [
-                .target(name: "Ratio"),
-                .target(name: "Ratio Test Support"),
-                .product(name: "Bit", package: "bit"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Difference", package: "difference"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Magnitude", package: "magnitude"),
-                .product(name: "Rational", package: "rational"),
-            ],
-            path: "Tests/Ratio Bit Integration Tests"
-        ),
-        .testTarget(
             name: "Ratio Ordinal Integration Tests",
             dependencies: [
                 .target(name: "Ratio"),
@@ -94,7 +76,6 @@ let package = Package(
         .target(
             name: "Ratio",
             dependencies: [
-                .product(name: "Bit", package: "bit"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Rational", package: "rational"),
