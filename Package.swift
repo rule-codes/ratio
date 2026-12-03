@@ -15,14 +15,12 @@ let package = Package(
     ],
     traits: [
         .trait(name: "Bit", description: "Bit Pack integration", enabledTraits: ["Ordinal"]),
-        .trait(name: "Memory", description: "Memory Ratio integration"),
         .trait(name: "Ordinal", description: "Ordinal Ratio integration"),
         .trait(name: "Difference", description: "Difference Ratio integration"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/bit", branch: "main"),
-        .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
         .package(url: "https://github.com/rule-codes/division", branch: "main"),
@@ -68,15 +66,6 @@ let package = Package(
             path: "Tests/Ratio Bit Integration Tests"
         ),
         .testTarget(
-            name: "Ratio Memory Integration Tests",
-            dependencies: [
-                .target(name: "Ratio"),
-                .target(name: "Ratio Test Support"),
-                .product(name: "Memory", package: "memory"),
-            ],
-            path: "Tests/Ratio Memory Integration Tests"
-        ),
-        .testTarget(
             name: "Ratio Ordinal Integration Tests",
             dependencies: [
                 .target(name: "Ratio"),
@@ -107,7 +96,6 @@ let package = Package(
             dependencies: [
                 .product(name: "Bit", package: "bit"),
                 .product(name: "Index", package: "index"),
-                .product(name: "Memory", package: "memory"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Rational", package: "rational"),
                 .product(name: "Division", package: "division"),
