@@ -48,6 +48,9 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         }
     }
 
+    @available(*, deprecated, message: "rewrite: integer(as: Int.self)")
+    public func intValue() throws(Error) -> Int { try integer(as: Int.self) }
+
     public func inverted() throws(Error) -> Ratio<To, From> {
         do { return Ratio<To, From>(try value.inverted()) } catch { throw Error(error) }
     }
