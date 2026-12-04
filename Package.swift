@@ -8,10 +8,7 @@ let package = Package(
         .macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27),
     ],
     products: [
-        .library(name: "Ratio", targets: ["Ratio"]),
-
-        .library(name: "Ratio Foundation Integration", targets: ["Ratio Foundation Integration"]),
-        .library(name: "Ratio Test Support", targets: ["Ratio Test Support"]),
+        .library(name: "Ratio", targets: ["Ratio"])
     ],
     traits: [
         .trait(name: "Ordinal", description: "Ordinal Ratio integration"),
@@ -51,7 +48,6 @@ let package = Package(
             name: "Ratio Ordinal Integration Tests",
             dependencies: [
                 .target(name: "Ratio"),
-                .target(name: "Ratio Test Support"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Difference", package: "difference"),
@@ -65,7 +61,6 @@ let package = Package(
             name: "Ratio Difference Integration Tests",
             dependencies: [
                 .target(name: "Ratio"),
-                .target(name: "Ratio Test Support"),
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Property", package: "property"),
@@ -91,21 +86,6 @@ let package = Package(
             ],
             path: "Sources/Ratio"
         ),
-
-        .target(
-            name: "Ratio Foundation Integration",
-            dependencies: [
-                .target(name: "Ratio")
-            ],
-            path: "Sources/Ratio Foundation Integration"
-        ),
-        .target(
-            name: "Ratio Test Support",
-            dependencies: [
-                .target(name: "Ratio")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Ratio Tests",
             dependencies: [
@@ -114,7 +94,6 @@ let package = Package(
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Magnitude", package: "magnitude"),
-                .target(name: "Ratio Test Support"),
             ],
             path: "Tests/Ratio Tests"
         ),

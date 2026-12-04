@@ -1,21 +1,16 @@
-@_exported public import Cardinal
-@_exported public import Carrier
 public import Magnitude
-@_exported public import Polarity
-@_exported public import Property
+public import Polarity
 public import Rational
-@_exported public import Tagged
+public import Tagged
 
 public struct Ratio<From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable>: Hashable, Sendable {
     public let value: Rational
 }
 
 extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
-    public typealias Magnitude = Magnitude::Magnitude<Rational>
-
     public init(_ value: Rational) { self.value = value }
 
-    public init(_ factor: Int) { self.init(Rational(Int128(factor))) }
+    public init<T: Swift::BinaryInteger>(_ factor: T) { self.init(Rational(factor)) }
 
     public init(
         numerator: UInt128,
@@ -27,15 +22,15 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         } catch { throw Error(error) }
     }
 
-    public init(polarity: Polarity, magnitude: Magnitude) {
+    public init(polarity: Polarity, magnitude: Magnitude::Magnitude<Rational>) {
         self.init(polarity == .negative ? -magnitude.value : magnitude.value)
     }
 
-    public static func positive(_ magnitude: Magnitude) -> Self {
+    public static func positive(_ magnitude: Magnitude::Magnitude<Rational>) -> Self {
         Self(polarity: .positive, magnitude: magnitude)
     }
 
-    public static func negative(_ magnitude: Magnitude) -> Self {
+    public static func negative(_ magnitude: Magnitude::Magnitude<Rational>) -> Self {
         Self(polarity: .negative, magnitude: magnitude)
     }
 
@@ -45,11 +40,12 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
     public var numerator: Integer { value.numerator }
     public var denominator: Integer { value.denominator }
 
-    public func intValue() throws(Error) -> Int {
-        let integer: Int128
-        do { integer = try value.integer(as: Int128.self) } catch { throw error == .inexact ? .inexact : .unrepresentable }
-        guard let result = Int(exactly: integer) else { throw .unrepresentable }
-        return result
+    public func integer<T: Swift::FixedWidthInteger>(as type: T.Type) throws(Error) -> T {
+        do throws(Rational.Error) {
+            return try value.integer(as: type)
+        } catch {
+            throw error == .inexact ? .inexact : .unrepresentable
+        }
     }
 
     public func inverted() throws(Error) -> Ratio<To, From> {
@@ -102,7 +98,7 @@ extension Ratio where From == To, From: ~Copyable & ~Escapable {
 }
 
 extension Ratio: Magnitude::Representable where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
-    public var magnitude: Magnitude { value.magnitude }
+    public var magnitude: Magnitude::Magnitude<Rational> { value.magnitude }
 }
 
 #if !hasFeature(Embedded)

@@ -8,3 +8,7 @@
 @_exported public import Property
 @_exported public import Rational
 @_exported public import Tagged
+
+#if Ordinal
+    @_exported public import Ordinal
+#endif

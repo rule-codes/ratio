@@ -132,9 +132,12 @@ extension Count {
     }
 }
 
-@Test func `Int conversion is exact`() throws {
-    #expect(try Ratio<A, B>(Int.min).intValue() == Int.min)
+@Test func `integer conversion is exact`() throws {
+    #expect(try Ratio<A, B>(Int.min).integer(as: Int.self) == Int.min)
     #expect(throws: Ratio<A, B>.Error.unrepresentable) {
-        try Ratio<A, B>.positive(magnitude(.max)).intValue()
+        try Ratio<A, B>.positive(magnitude(.max)).integer(as: Int.self)
+    }
+    #expect(throws: Ratio<A, B>.Error.inexact) {
+        try Ratio<A, B>(numerator: 1, denominator: 2).integer(as: Int.self)
     }
 }

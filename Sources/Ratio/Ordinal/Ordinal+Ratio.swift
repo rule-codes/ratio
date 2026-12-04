@@ -1,10 +1,9 @@
 #if Ordinal
-    @_exported public import Cardinal
-    @_exported public import Carrier
-    @_exported public import Difference
-    import Magnitude
-    @_exported public import Ordinal
-    @_exported public import Tagged
+    import Cardinal
+    public import Carrier
+    public import Difference
+    public import Ordinal
+    public import Tagged
 
     extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
 
