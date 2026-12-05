@@ -18,7 +18,7 @@
         #expect(result.quotient.underlying.rawValue == UInt.max / 2)
         #expect(
             result.remainder.underlying
-                == Difference(Int(UInt.max % 2))
+                == Difference(exactly: Int(UInt.max % 2))
         )
     }
 

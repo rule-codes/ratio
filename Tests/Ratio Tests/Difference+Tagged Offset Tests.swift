@@ -4,7 +4,6 @@
     import Cardinal
     import Ordinal
     import Tagged
-    import Tagged
     import Testing
 
     private enum Element {}
@@ -205,7 +204,7 @@
 
         @Test
         func `vector at int max compares below cardinal at uint max`() {
-            let offset = Tagged<Element, Ordinal>.Offset(Int.max)
+            let offset = Tagged<Element, Ordinal>.Offset(exactly: Int.max)
             let count = Tagged<Element, Cardinal>(_unchecked: .max)
             #expect(offset < count)
             #expect(offset <= count)
@@ -215,7 +214,7 @@
 
         @Test
         func `vector at int min compares below cardinal at uint max`() {
-            let offset = Tagged<Element, Ordinal>.Offset(Int.min)
+            let offset = Tagged<Element, Ordinal>.Offset(exactly: Int.min)
             let count = Tagged<Element, Cardinal>(_unchecked: .max)
             #expect(offset < count)
             #expect(offset <= count)
@@ -226,7 +225,7 @@
         @Test
         func `cardinal at uint max compares above vector at int max`() {
             let count = Tagged<Element, Cardinal>(_unchecked: .max)
-            let offset = Tagged<Element, Ordinal>.Offset(Int.max)
+            let offset = Tagged<Element, Ordinal>.Offset(exactly: Int.max)
             #expect(count > offset)
             #expect(count >= offset)
             #expect(!(count < offset))
@@ -236,7 +235,7 @@
         @Test
         func `cardinal at uint max compares above vector at int min`() {
             let count = Tagged<Element, Cardinal>(_unchecked: .max)
-            let offset = Tagged<Element, Ordinal>.Offset(Int.min)
+            let offset = Tagged<Element, Ordinal>.Offset(exactly: Int.min)
             #expect(count > offset)
             #expect(count >= offset)
             #expect(!(count < offset))

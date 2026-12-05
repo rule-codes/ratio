@@ -100,7 +100,7 @@ extension Ratio where From == To, From: ~Copyable & ~Escapable {
     public static var negate: Self { Self(-Rational.one) }
 }
 
-extension Ratio: Magnitude::Representable where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
+extension Ratio: Magnitude.Representable where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
     public var magnitude: Magnitude::Magnitude<Rational> { value.magnitude }
 }
 
