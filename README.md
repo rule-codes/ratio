@@ -1,6 +1,6 @@
 # ratio
 
-Use this package when you need an exact conversion factor between two typed domains: you want to turn minutes into seconds, element counts into bytes, or bit indices into word locations without rounding and without mixing up which domain a quantity belongs to. Start from `Ratio<From, To>`, which carries a `Rational` factor that maps a `From` quantity to a `To` quantity. When the factor needs no domain tags, use `Rational` from swift-rational directly. When you want approximate floating-point factors per axis, use the swift-scale package instead. The `Bit` trait adds `Bit.Pack<Word>` and `Bit.Pack<Word>.Location`, which split bit counts and bit indices into words using a `Ratio<Word, Bit>`.
+Use this package when you need an exact conversion factor between two typed domains: you want to turn minutes into seconds, element counts into bytes, or bit indices into word locations without rounding and without mixing up which domain a quantity belongs to. Start from `Ratio<From, To>`, which carries a `Rational` factor that maps a `From` quantity to a `To` quantity. When the factor needs no domain tags, use `Rational` from rational directly. When you want approximate floating-point factors per axis, use the scale package instead. The `Bit` trait adds `Bit.Pack<Word>` and `Bit.Pack<Word>.Location`, which split bit counts and bit indices into words using a `Ratio<Word, Bit>`.
 
 ## Laws
 
