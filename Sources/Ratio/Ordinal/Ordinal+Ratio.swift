@@ -11,7 +11,7 @@
             to index: Input
         ) throws(Error) -> Tagged<To, Ordinal>
         where Input.Domain == From, Input.Underlying == Ordinal {
-            let count = Tagged<From, Cardinal>(_unchecked: Cardinal(index.underlying.rawValue))
+            let count = Tagged<From, Cardinal>(_unchecked: Cardinal(index.underlying))
             let converted = try applying(to: count)
             return Tagged<To, Ordinal>(_unchecked: Ordinal(converted.underlying))
         }
@@ -21,7 +21,7 @@
         ) throws(Error) -> (
             quotient: Tagged<From, Ordinal>, remainder: Tagged<To, Difference>
         ) {
-            let count = Tagged<To, Cardinal>(_unchecked: Cardinal(index.underlying.rawValue))
+            let count = Tagged<To, Cardinal>(_unchecked: Cardinal(index.underlying))
             let result = try quotientAndRemainder(dividing: count)
             return (
                 Tagged<From, Ordinal>(_unchecked: Ordinal(result.quotient.underlying)),
