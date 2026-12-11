@@ -18,7 +18,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         if count.underlying == .zero { return Tagged<To, Cardinal>(_unchecked: .zero) }
         guard polarity != .negative else { throw .negativeFactor }
         let scaled: UInt128
-        do { scaled = try value.applying(to: UInt128(count.underlying.rawValue)) } catch { throw Error(error) }
+        do { scaled = try value.applying(to: UInt128(UInt(count))) } catch { throw Error(error) }
         guard let result = UInt(exactly: scaled) else { throw .overflow }
         return Tagged<To, Cardinal>(_unchecked: Cardinal(result))
     }
@@ -27,7 +27,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         to offset: Input
     ) throws(Error) -> Tagged<To, Difference>
     where Input.Domain == From, Input.Underlying == Difference {
-        let unsigned = UInt128(offset.underlying.magnitude.value.rawValue)
+        let unsigned = UInt128(UInt(offset.underlying.magnitude.value))
         let input = offset.underlying.polarity == .negative ? -Int128(unsigned) : Int128(unsigned)
         let scaled = try applying(to: input)
         guard let magnitude = UInt(exactly: scaled.magnitude) else { throw .overflow }
@@ -46,7 +46,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         guard polarity == .positive else { throw .negativeFactor }
         guard denominator == 1 else { throw .nonintegralFactor }
         let result: (quotient: UInt128, remainder: UInt128)
-        do { result = try value.quotient(dividing: UInt128(count.underlying.rawValue)) } catch { throw Error(error) }
+        do { result = try value.quotient(dividing: UInt128(UInt(count))) } catch { throw Error(error) }
         return (
             Tagged<From, Cardinal>(_unchecked: Cardinal(UInt(result.quotient))),
             Tagged<To, Cardinal>(_unchecked: Cardinal(UInt(result.remainder)))

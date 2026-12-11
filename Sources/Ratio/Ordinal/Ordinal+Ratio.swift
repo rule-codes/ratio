@@ -13,7 +13,7 @@
         where Input.Domain == From, Input.Underlying == Ordinal {
             let count = Tagged<From, Cardinal>(_unchecked: Cardinal(index.underlying.rawValue))
             let converted = try applying(to: count)
-            return Tagged<To, Ordinal>(_unchecked: Ordinal(converted.underlying.rawValue))
+            return Tagged<To, Ordinal>(_unchecked: Ordinal(converted.underlying))
         }
 
         public func quotientAndRemainder(
@@ -24,7 +24,7 @@
             let count = Tagged<To, Cardinal>(_unchecked: Cardinal(index.underlying.rawValue))
             let result = try quotientAndRemainder(dividing: count)
             return (
-                Tagged<From, Ordinal>(_unchecked: Ordinal(result.quotient.underlying.rawValue)),
+                Tagged<From, Ordinal>(_unchecked: Ordinal(result.quotient.underlying)),
                 Tagged<To, Difference>(
                     _unchecked: .positive(Difference.Magnitude(result.remainder.underlying))
                 )
