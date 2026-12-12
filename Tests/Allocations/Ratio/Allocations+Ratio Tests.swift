@@ -44,7 +44,7 @@
         }
 
         @Test
-        func `Ratio.applying(to:) multiplies two rationals`() {
+        func `Ratio.applying(to:) multiplies a rational`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the product reduces by greatest common divisors.
             Self.record("Ratio.applying(to:)", expected: 21) {
                 Benchmark.consume(try? Self.ratio.applying(to: Self.rational))
@@ -52,25 +52,25 @@
         }
 
         @Test
-        func `Ratio.applying(to:) 2 multiplies and converts back`() {
+        func `Ratio.applying(to:) multiplies a count and converts back`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the count becomes a rational, is multiplied and converted back.
-            Self.record("Ratio.applying(to:) 2", expected: 13) {
+            Self.record("Ratio.applying(to:)", expected: 13) {
                 Benchmark.consume(try? Self.ratio.applying(to: Self.count))
             }
         }
 
         @Test
-        func `Ratio.applying(to:) 3 multiplies two rationals`() {
+        func `Ratio.applying(to:) multiplies a tagged rational`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the product reduces by greatest common divisors.
-            Self.record("Ratio.applying(to:) 3", expected: 19) {
+            Self.record("Ratio.applying(to:)", expected: 19) {
                 Benchmark.consume(try? Self.ratio.applying(to: Self.tagged))
             }
         }
 
         @Test
-        func `Ratio.applying(to:) 4 multiplies and converts back`() {
+        func `Ratio.applying(to:) multiplies a tagged count and converts back`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the count becomes a rational, is multiplied and converted back.
-            Self.record("Ratio.applying(to:) 4", expected: 13) {
+            Self.record("Ratio.applying(to:)", expected: 13) {
                 Benchmark.consume(try? Self.ratio.applying(to: Self.taggedCount))
             }
         }
@@ -108,9 +108,9 @@
         }
 
         @Test
-        func `Ratio.init(_:) 2 converts an integer`() {
+        func `Ratio.init(_:) converts an integer`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the integer and the denominator one are each one word on the heap.
-            Self.record("Ratio.init(_:) 2", expected: 2) {
+            Self.record("Ratio.init(_:)", expected: 2) {
                 Benchmark.consume(Ratio<Swift.Int, Swift.Int>(Self.three))
             }
         }
@@ -135,6 +135,12 @@
         func `Ratio.integer(as:) converts an integral rational`() {
             Self.record("Ratio.integer(as:)", expected: 0) {
                 Benchmark.consume(try? Self.whole.integer(as: Swift.Int.self))
+            }
+        }
+        @Test
+        func `Ratio.init(_:) keeps the rational it is given`() {
+            Self.record("Ratio.init(_:)", expected: 0) {
+                Benchmark.consume(Ratio<Swift.Int, Swift.Int>(Self.rational))
             }
         }
     }
