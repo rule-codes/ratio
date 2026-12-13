@@ -1,10 +1,29 @@
+public import Cardinal
+public import Carrier
+public import Difference
+internal import Division
 public import Magnitude
+public import Multiplication
 public import Polarity
+public import Property
 public import Rational
 public import Tagged
 
+#if Ordinal
+    public import Ordinal
+#endif
+
 public struct Ratio<From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable>: Hashable, Sendable {
     public let value: Rational
+}
+
+extension Ratio: Swift::CustomStringConvertible {
+    public var description: String { "Ratio<\(From.self), \(To.self)>(\(value))" }
+}
+
+extension Ratio: Swift::ExpressibleByIntegerLiteral where From == To {
+    @_disfavoredOverload
+    public init(integerLiteral value: Int) { self.init(value) }
 }
 
 extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
@@ -17,7 +36,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         denominator: UInt128 = 1,
         polarity: Polarity = .positive
     ) throws(Error) {
-        do {
+        do throws(Rational.Error) {
             self.init(try Rational(numerator: numerator, denominator: denominator, polarity: polarity))
         } catch { throw Error(error) }
     }
@@ -48,11 +67,8 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         }
     }
 
-    @available(*, deprecated, message: "rewrite: integer(as: Int.self)")
-    public func intValue() throws(Error) -> Int { try integer(as: Int.self) }
-
     public func inverted() throws(Error) -> Ratio<To, From> {
-        do { return Ratio<To, From>(try value.inverted()) } catch { throw Error(error) }
+        do throws(Rational.Error) { return Ratio<To, From>(try value.inverted()) } catch { throw Error(error) }
     }
 
     public func composed<Next: ~Copyable & ~Escapable>(
@@ -66,7 +82,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
     }
 
     public func applying(to quantity: Int128) throws(Error) -> Int128 {
-        do { return try value.applying(to: quantity) } catch { throw Error(error) }
+        do throws(Rational.Error) { return try value.applying(to: quantity) } catch { throw Error(error) }
     }
 
     public func applying(to quantity: Tagged<From, Rational>) throws(Error) -> Tagged<To, Rational> {
@@ -81,7 +97,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         guard polarity != nil else { throw .zeroFactor }
         guard polarity == .positive else { throw .negativeFactor }
         guard denominator == 1 else { throw .nonintegralFactor }
-        do { return try value.quotient(dividing: quantity) } catch { throw Error(error) }
+        do throws(Rational.Error) { return try value.quotient(dividing: quantity) } catch { throw Error(error) }
     }
 
     public func quotient(
@@ -106,4 +122,100 @@ extension Ratio: Magnitude.Representable where From: ~Copyable & ~Escapable, To:
 
 #if !hasFeature(Embedded)
     extension Ratio: Swift::Codable where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {}
+#endif
+
+extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
+    public var multiply: Property<Multiplication, Self> { Property(self) }
+
+    public func applying<Input: Carrier.`Protocol`>(
+        to count: Input
+    ) throws(Error) -> Tagged<To, Cardinal>
+    where Input.Domain == From, Input.Underlying == Cardinal {
+        if count.underlying == .zero { return Tagged<To, Cardinal>(_unchecked: .zero) }
+        guard polarity != .negative else { throw .negativeFactor }
+        let scaled: UInt128
+        do throws(Rational.Error) { scaled = try value.applying(to: UInt128(UInt(count))) } catch { throw Error(error) }
+        guard let result = UInt(exactly: scaled) else { throw .overflow }
+        return Tagged<To, Cardinal>(_unchecked: Cardinal(result))
+    }
+
+    public func applying<Input: Carrier.`Protocol`>(
+        to offset: Input
+    ) throws(Error) -> Tagged<To, Difference>
+    where Input.Domain == From, Input.Underlying == Difference {
+        let unsigned = UInt128(UInt(offset.underlying.magnitude.value))
+        let input = offset.underlying.polarity == .negative ? -Int128(unsigned) : Int128(unsigned)
+        let scaled = try applying(to: input)
+        guard let magnitude = UInt(exactly: scaled.magnitude) else { throw .overflow }
+        return Tagged<To, Difference>(
+            _unchecked: Difference(
+                polarity: scaled < 0 ? .negative : .positive,
+                magnitude: Difference.Magnitude(Cardinal(magnitude))
+            )
+        )
+    }
+
+    public func quotientAndRemainder(
+        dividing count: Tagged<To, Cardinal>
+    ) throws(Error) -> (quotient: Tagged<From, Cardinal>, remainder: Tagged<To, Cardinal>) {
+        guard polarity != nil else { throw .zeroFactor }
+        guard polarity == .positive else { throw .negativeFactor }
+        guard denominator == 1 else { throw .nonintegralFactor }
+        let result: (quotient: UInt128, remainder: UInt128)
+        do throws(Rational.Error) { result = try value.quotient(dividing: UInt128(UInt(count))) } catch { throw Error(error) }
+        return (
+            Tagged<From, Cardinal>(_unchecked: Cardinal(UInt(result.quotient))),
+            Tagged<To, Cardinal>(_unchecked: Cardinal(UInt(result.remainder)))
+        )
+    }
+}
+
+public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, C: ~Copyable & ~Escapable>(
+    lhs: Ratio<A, B>,
+    rhs: Ratio<B, C>
+) -> Ratio<A, C> {
+    do throws(Ratio<A, B>.Error) { return try lhs.composed(with: rhs) } catch { preconditionFailure("Ratio overflow in multiplication") }
+}
+
+public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, Input: Carrier.`Protocol`>(
+    lhs: Ratio<A, B>,
+    rhs: Input
+) -> Tagged<B, Cardinal> where Input.Domain == A, Input.Underlying == Cardinal {
+    do throws(Ratio<A, B>.Error) { return try lhs.applying(to: rhs) } catch { preconditionFailure("Invalid Cardinal scaling by Ratio: \(error)") }
+}
+
+public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, Input: Carrier.`Protocol`>(
+    lhs: Input,
+    rhs: Ratio<A, B>
+) -> Tagged<B, Cardinal> where Input.Domain == A, Input.Underlying == Cardinal {
+    rhs * lhs
+}
+
+#if Ordinal
+    extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
+
+        public func applying<Input: Carrier.`Protocol`>(
+            to index: Input
+        ) throws(Error) -> Tagged<To, Ordinal>
+        where Input.Domain == From, Input.Underlying == Ordinal {
+            let count = Tagged<From, Cardinal>(_unchecked: Cardinal(index.underlying))
+            let converted = try applying(to: count)
+            return Tagged<To, Ordinal>(_unchecked: Ordinal(converted.underlying))
+        }
+
+        public func quotientAndRemainder(
+            dividing index: Tagged<To, Ordinal>
+        ) throws(Error) -> (
+            quotient: Tagged<From, Ordinal>, remainder: Tagged<To, Difference>
+        ) {
+            let count = Tagged<To, Cardinal>(_unchecked: Cardinal(index.underlying))
+            let result = try quotientAndRemainder(dividing: count)
+            return (
+                Tagged<From, Ordinal>(_unchecked: Ordinal(result.quotient.underlying)),
+                Tagged<To, Difference>(
+                    _unchecked: .positive(Difference.Magnitude(result.remainder.underlying))
+                )
+            )
+        }
+    }
 #endif

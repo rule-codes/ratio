@@ -7,17 +7,17 @@
 
     extension Allocations {
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let rational: Rational = try! Rational(numerator: 3, denominator: 4)
+        nonisolated(unsafe) static let rational: Rational = Self.fraction(3, 4)
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let ratio: Ratio<Swift.Int, Swift.Int> = Ratio(try! Rational(numerator: 3, denominator: 4))
+        nonisolated(unsafe) static let ratio: Ratio<Swift.Int, Swift.Int> = Ratio(Self.fraction(3, 4))
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let other: Ratio<Swift.Int, Swift.Int> = Ratio(try! Rational(numerator: 8, denominator: 3))
+        nonisolated(unsafe) static let other: Ratio<Swift.Int, Swift.Int> = Ratio(Self.fraction(8, 3))
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
         nonisolated(unsafe) static let count: Swift.Int128 = 8
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let tagged: Tagged<Swift.Int, Rational> = Tagged(_unchecked: try! Rational(numerator: 5, denominator: 6))
+        nonisolated(unsafe) static let tagged: Tagged<Swift.Int, Rational> = Tagged(_unchecked: Self.fraction(5, 6))
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let taggedCount: Tagged<Swift.Int, Swift.Int128> = Tagged(_unchecked: 8)
+        nonisolated(unsafe) static let taggedCount: Tagged<Swift.Int, Swift.Int128> = 8
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
         nonisolated(unsafe) static let numerator: Swift.UInt128 = 6
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
@@ -26,6 +26,14 @@
         nonisolated(unsafe) static let three: Swift.Int = 3
         // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
         nonisolated(unsafe) static let whole: Ratio<Swift.Int, Swift.Int> = Ratio(Rational(3))
+
+        static func fraction(_ numerator: Swift.UInt128, _ denominator: Swift.UInt128) -> Rational {
+            do throws(Rational.Error) {
+                return try Rational(numerator: numerator, denominator: denominator)
+            } catch {
+                preconditionFailure("\(numerator)/\(denominator) is a fraction")
+            }
+        }
 
         @Test
         func `*(_:_:) multiplies two rationals`() {
@@ -39,7 +47,9 @@
         func `Ratio.composed(with:) multiplies two rationals`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the product reduces by greatest common divisors.
             Self.record("Ratio.composed(with:)", expected: 11) {
-                Benchmark.consume(try? Self.ratio.composed(with: Self.other))
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.ratio.composed(with: Self.other))
+                } catch {}
             }
         }
 
@@ -47,7 +57,9 @@
         func `Ratio.applying(to:) multiplies a rational`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the product reduces by greatest common divisors.
             Self.record("Ratio.applying(to:)", expected: 21) {
-                Benchmark.consume(try? Self.ratio.applying(to: Self.rational))
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.ratio.applying(to: Self.rational))
+                } catch {}
             }
         }
 
@@ -55,7 +67,9 @@
         func `Ratio.applying(to:) multiplies a count and converts back`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the count becomes a rational, is multiplied and converted back.
             Self.record("Ratio.applying(to:)", expected: 13) {
-                Benchmark.consume(try? Self.ratio.applying(to: Self.count))
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.ratio.applying(to: Self.count))
+                } catch {}
             }
         }
 
@@ -63,7 +77,9 @@
         func `Ratio.applying(to:) multiplies a tagged rational`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the product reduces by greatest common divisors.
             Self.record("Ratio.applying(to:)", expected: 19) {
-                Benchmark.consume(try? Self.ratio.applying(to: Self.tagged))
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.ratio.applying(to: Self.tagged))
+                } catch {}
             }
         }
 
@@ -71,7 +87,9 @@
         func `Ratio.applying(to:) multiplies a tagged count and converts back`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the count becomes a rational, is multiplied and converted back.
             Self.record("Ratio.applying(to:)", expected: 13) {
-                Benchmark.consume(try? Self.ratio.applying(to: Self.taggedCount))
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.ratio.applying(to: Self.taggedCount))
+                } catch {}
             }
         }
 
@@ -119,7 +137,9 @@
         func `Ratio.init(numerator:denominator:polarity:) reduces the fraction`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; the fraction reduces by its greatest common divisor.
             Self.record("Ratio.init(numerator:denominator:polarity:)", expected: 7) {
-                Benchmark.consume(try? Ratio<Swift.Int, Swift.Int>(numerator: Self.numerator, denominator: Self.denominator))
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Ratio<Swift.Int, Swift.Int>(numerator: Self.numerator, denominator: Self.denominator))
+                } catch {}
             }
         }
 
@@ -134,7 +154,9 @@
         @Test
         func `Ratio.integer(as:) converts an integral rational`() {
             Self.record("Ratio.integer(as:)", expected: 0) {
-                Benchmark.consume(try? Self.whole.integer(as: Swift.Int.self))
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.whole.integer(as: Swift.Int.self))
+                } catch {}
             }
         }
         @Test

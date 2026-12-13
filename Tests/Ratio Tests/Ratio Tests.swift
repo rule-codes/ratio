@@ -9,7 +9,7 @@ private enum B {}
 private enum C {}
 
 private func magnitude(_ value: UInt128) -> Magnitude::Magnitude<Rational> {
-    do {
+    do throws(Rational.Error) {
         return try Rational(numerator: value).magnitude
     } catch {
         preconditionFailure("Rational(numerator:) cannot fail for a UInt128: \(error)")

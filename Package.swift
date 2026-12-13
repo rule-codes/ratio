@@ -44,30 +44,6 @@ let package = Package(
         ),
     ],
     targets: [
-        .testTarget(
-            name: "Ratio Ordinal Integration Tests",
-            dependencies: [
-                .target(name: "Ratio"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Carrier", package: "carrier"),
-                .product(name: "Difference", package: "difference"),
-                .product(name: "Magnitude", package: "magnitude"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Tagged", package: "tagged"),
-            ],
-            path: "Tests/Ratio Ordinal Integration Tests"
-        ),
-        .testTarget(
-            name: "Ratio Difference Integration Tests",
-            dependencies: [
-                .target(name: "Ratio"),
-                .product(name: "Carrier", package: "carrier"),
-                .product(name: "Difference", package: "difference"),
-                .product(name: "Property", package: "property"),
-                .product(name: "Tagged", package: "tagged"),
-            ],
-            path: "Tests/Ratio Difference Integration Tests"
-        ),
         .target(
             name: "Ratio",
             dependencies: [
@@ -93,7 +69,11 @@ let package = Package(
                 .product(name: "Rational", package: "rational"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Carrier", package: "carrier"),
                 .product(name: "Magnitude", package: "magnitude"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Property", package: "property"),
+                .product(name: "Tagged", package: "tagged"),
             ],
             path: "Tests/Ratio Tests"
         ),

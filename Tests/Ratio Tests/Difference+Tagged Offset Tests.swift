@@ -169,7 +169,7 @@
 
         @Test
         func `ratio scales tagged cardinal exactly`() throws {
-            let ratio = Ratio<Element, Other>.init(3)
+            let ratio = Ratio<Element, Other>(3 as Int)
             let count = Tagged<Element, Cardinal>(_unchecked: Cardinal(UInt(4)))
 
             let forward: Tagged<Other, Cardinal> = try ratio.applying(to: count)
@@ -181,7 +181,7 @@
 
         @Test
         func `ratio scales tagged difference exactly`() throws {
-            let ratio = Ratio<Element, Other>.init(3)
+            let ratio = Ratio<Element, Other>(3 as Int)
             let offset = Tagged<Element, Difference>(-4)
 
             let forward: Tagged<Other, Difference> = try ratio.applying(to: offset)
