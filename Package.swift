@@ -15,7 +15,6 @@ let package = Package(
         .trait(name: "Difference", description: "Difference Ratio integration"),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
         .package(url: "https://github.com/rule-codes/division", branch: "main"),
@@ -47,7 +46,6 @@ let package = Package(
         .target(
             name: "Ratio",
             dependencies: [
-                .product(name: "Index", package: "index"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Rational", package: "rational"),
                 .product(name: "Division", package: "division"),
