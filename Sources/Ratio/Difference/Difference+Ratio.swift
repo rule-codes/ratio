@@ -13,7 +13,7 @@
         rhs: Input
     ) -> Tagged<B, Difference>
     where Input.Domain == A, Input.Underlying == Difference {
-        do { return try lhs.applying(to: rhs) } catch { preconditionFailure("Difference overflow in Ratio scaling") }
+        do { return try lhs.applying(to: rhs) } catch { preconditionFailure() }
     }
 
     @inlinable

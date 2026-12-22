@@ -112,14 +112,6 @@
         }
 
         @Test
-        func `Ratio.negate keeps the rational minus one`() {
-            // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; minus one is one word on the heap.
-            Self.record("Ratio.negate", expected: 1) {
-                Benchmark.consume(Ratio<Swift.Int, Swift.Int>.negate)
-            }
-        }
-
-        @Test
         func `Ratio.zero keeps the rational zero`() {
             // CEILING: a ratio is a rational, whose arbitrary-precision integers keep their words on the heap; its denominator one is one word on the heap.
             Self.record("Ratio.zero", expected: 1) {

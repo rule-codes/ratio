@@ -141,3 +141,22 @@ extension Count {
         try Ratio<A, B>(numerator: 1, denominator: 2).integer(as: Int.self)
     }
 }
+
+@Test func `a ratio of a domain to itself can be written as an integer`() {
+    let ratio: Ratio<A, A> = 3
+    #expect(ratio == Ratio<A, A>(3))
+}
+
+@Test func `a ratio describes its domains and value`() {
+    #expect(Ratio<A, B>(Rational(3)).description == "Ratio<A, B>(\(Rational(3)))")
+}
+
+@Test func `applying a ratio to a rational multiplies it`() throws {
+    let half = try Ratio<A, B>(numerator: 1, denominator: 2)
+    #expect(try half.applying(to: Rational(6)) == Rational(3))
+}
+
+@Test func `applying a ratio to a tagged integer changes its domain`() throws {
+    let result = try Ratio<A, B>(Rational(3)).applying(to: Tagged<A, Int128>(_unchecked: 4))
+    #expect(result.underlying == 12)
+}

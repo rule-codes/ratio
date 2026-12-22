@@ -113,7 +113,6 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
 
 extension Ratio where From == To, From: ~Copyable & ~Escapable {
     public static var identity: Self { Self(Rational.one) }
-    public static var negate: Self { Self(-Rational.one) }
 }
 
 extension Ratio: Magnitude.Representable where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
@@ -174,14 +173,14 @@ public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, C: ~Copyabl
     lhs: Ratio<A, B>,
     rhs: Ratio<B, C>
 ) -> Ratio<A, C> {
-    do throws(Ratio<A, B>.Error) { return try lhs.composed(with: rhs) } catch { preconditionFailure("Ratio overflow in multiplication") }
+    do throws(Ratio<A, B>.Error) { return try lhs.composed(with: rhs) } catch { preconditionFailure() }
 }
 
 public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, Input: Carrier.`Protocol`>(
     lhs: Ratio<A, B>,
     rhs: Input
 ) -> Tagged<B, Cardinal> where Input.Domain == A, Input.Underlying == Cardinal {
-    do throws(Ratio<A, B>.Error) { return try lhs.applying(to: rhs) } catch { preconditionFailure("Invalid Cardinal scaling by Ratio: \(error)") }
+    do throws(Ratio<A, B>.Error) { return try lhs.applying(to: rhs) } catch { preconditionFailure() }
 }
 
 public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, Input: Carrier.`Protocol`>(
