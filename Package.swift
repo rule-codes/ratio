@@ -46,7 +46,7 @@ let package = Package(
         .target(
             name: "Ratio",
             dependencies: [
-                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Ordinal"])),
                 .product(name: "Rational", package: "rational"),
                 .product(name: "Division", package: "division"),
                 .product(name: "Difference", package: "difference"),
@@ -69,7 +69,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Carrier", package: "carrier"),
                 .product(name: "Magnitude", package: "magnitude"),
-                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Ordinal"])),
                 .product(name: "Property", package: "property"),
                 .product(name: "Tagged", package: "tagged"),
             ],
