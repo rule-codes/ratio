@@ -55,6 +55,20 @@ extension `Ratio Rational Tests`.`Ratios preserve exact rational quantities` {
     }
 
     @Test
+    func `signed quotients reject zero and negative factors and a remainder out of range`() throws {
+        #expect(throws: Ratio<Minute, Second>.Error.zeroFactor) {
+            try Ratio<Minute, Second>.zero.quotient(dividing: Int128(1))
+        }
+        #expect(throws: Ratio<Minute, Second>.Error.negativeFactor) {
+            try Ratio<Minute, Second>(-60 as Int).quotient(dividing: Int128(1))
+        }
+        let factor = try Ratio<Minute, Second>(numerator: .max)
+        #expect(throws: Ratio<Minute, Second>.Error.overflow) { try factor.quotient(dividing: Int128(-1)) }
+        let least = try Ratio<Minute, Second>(numerator: 1).quotient(dividing: Int128.min)
+        #expect(least.quotient == .min && least.remainder == 0)
+    }
+
+    @Test
     func `signed Difference scaling preserves the output domain and range`() throws {
         let ratio = try Ratio<Minute, Second>(numerator: 60)
         let input = Tagged<Minute, Difference>(_unchecked: Difference(-2))

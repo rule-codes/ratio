@@ -74,6 +74,28 @@ extension Count {
     #expect(result.remainder.underlying.rawValue == UInt.max % 2)
 }
 
+@Test func `cardinal quotient and remainder reach the largest count`() throws {
+    let maximum = Tagged<B, Cardinal>(_unchecked: .max)
+    let whole = try Ratio<A, B>(1 as Int).quotientAndRemainder(dividing: maximum)
+    #expect(whole.quotient.underlying == .max)
+    #expect(whole.remainder.underlying == .zero)
+    let below = try Ratio<A, B>(numerator: UInt128(UInt.max) + 1).quotientAndRemainder(dividing: maximum)
+    #expect(below.quotient.underlying == .zero)
+    #expect(below.remainder.underlying == .max)
+}
+
+@Test func `cardinal operators fail for a count that has no exact product`() throws {
+    let count = Count<A>(Cardinal(7))
+    #expect(throws: Ratio<A, B>.Error.negativeFactor) { try Ratio<A, B>(-1 as Int) * count }
+    #expect(throws: Ratio<A, B>.Error.negativeFactor) { try count * Ratio<A, B>(-1 as Int) }
+    let half = try Ratio<A, B>(numerator: 1, denominator: 2)
+    #expect(throws: Ratio<A, B>.Error.inexact) { try half * count }
+    #expect(throws: Ratio<A, B>.Error.inexact) { try count * half }
+    let maximum = Count<A>(Cardinal.max)
+    #expect(throws: Ratio<A, B>.Error.overflow) { try Ratio<A, B>(2 as Int) * maximum }
+    #expect(throws: Ratio<A, B>.Error.overflow) { try maximum * Ratio<A, B>(2 as Int) }
+}
+
 @Test func `cardinal quotient rejects zero and negative factors`() {
     let count = Tagged<B, Cardinal>(_unchecked: Cardinal.one)
     #expect(throws: Ratio<A, B>.Error.zeroFactor) {
@@ -104,8 +126,8 @@ extension Count {
     let count = Count<A>(Cardinal(7))
     let ratio = Ratio<A, B>.positive(magnitude(3))
     let exact: Tagged<B, Cardinal> = try ratio.multiply.exact(by: count)
-    let forward: Tagged<B, Cardinal> = ratio * count
-    let reverse: Tagged<B, Cardinal> = count * ratio
+    let forward: Tagged<B, Cardinal> = try ratio * count
+    let reverse: Tagged<B, Cardinal> = try count * ratio
     #expect(exact.underlying == Cardinal(21))
     #expect(forward == exact)
     #expect(reverse == exact)
@@ -116,8 +138,8 @@ extension Count {
     let zero = Count<A>(Cardinal.zero)
     let one = Count<A>(Cardinal.one)
     #expect(try ratio.multiply.exact(by: zero).underlying == Cardinal.zero)
-    #expect((ratio * zero).underlying == Cardinal.zero)
-    #expect((zero * ratio).underlying == Cardinal.zero)
+    #expect(try (ratio * zero).underlying == Cardinal.zero)
+    #expect(try (zero * ratio).underlying == Cardinal.zero)
     #expect(throws: Ratio<A, B>.Error.negativeFactor) {
         try ratio.multiply.exact(by: one)
     }
@@ -136,6 +158,9 @@ extension Count {
     #expect(try Ratio<A, B>(Int.min).integer(as: Int.self) == Int.min)
     #expect(throws: Ratio<A, B>.Error.unrepresentable) {
         try Ratio<A, B>.positive(magnitude(.max)).integer(as: Int.self)
+    }
+    #expect(throws: Ratio<A, B>.Error.unrepresentable) {
+        try Ratio<A, B>(-1 as Int).integer(as: UInt.self)
     }
     #expect(throws: Ratio<A, B>.Error.inexact) {
         try Ratio<A, B>(numerator: 1, denominator: 2).integer(as: Int.self)

@@ -63,7 +63,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         do throws(Rational.Error) {
             return try value.integer(as: type)
         } catch {
-            throw error == .inexact ? .inexact : .unrepresentable
+            throw error == .overflow ? .unrepresentable : Error(error)
         }
     }
 
@@ -94,10 +94,20 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
     }
 
     public func quotient(dividing quantity: Int128) throws(Error) -> (quotient: Int128, remainder: Int128) {
-        guard polarity != nil else { throw .zeroFactor }
-        guard polarity == .positive else { throw .negativeFactor }
-        guard denominator == 1 else { throw .nonintegralFactor }
-        do throws(Rational.Error) { return try value.quotient(dividing: quantity) } catch { throw Error(error) }
+        try division(of: quantity)
+    }
+
+    private func division<T: Swift::FixedWidthInteger>(of quantity: T) throws(Error) -> (quotient: T, remainder: T) {
+        do throws(Rational.Error) {
+            return try value.quotient(dividing: quantity)
+        } catch {
+            switch error {
+            case .zero: throw .zeroFactor
+            case .unrepresentable: throw .negativeFactor
+            case .inexact: throw .nonintegralFactor
+            case .denominator, .overflow: throw Error(error)
+            }
+        }
     }
 
     public func quotient(
@@ -157,14 +167,10 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
     public func quotientAndRemainder(
         dividing count: Tagged<To, Cardinal>
     ) throws(Error) -> (quotient: Tagged<From, Cardinal>, remainder: Tagged<To, Cardinal>) {
-        guard polarity != nil else { throw .zeroFactor }
-        guard polarity == .positive else { throw .negativeFactor }
-        guard denominator == 1 else { throw .nonintegralFactor }
-        let result: (quotient: UInt128, remainder: UInt128)
-        do throws(Rational.Error) { result = try value.quotient(dividing: UInt128(UInt(count))) } catch { throw Error(error) }
+        let result = try division(of: UInt(count))
         return (
-            Tagged<From, Cardinal>(_unchecked: Cardinal(UInt(result.quotient))),
-            Tagged<To, Cardinal>(_unchecked: Cardinal(UInt(result.remainder)))
+            Tagged<From, Cardinal>(_unchecked: Cardinal(result.quotient)),
+            Tagged<To, Cardinal>(_unchecked: Cardinal(result.remainder))
         )
     }
 }
@@ -173,21 +179,21 @@ public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, C: ~Copyabl
     lhs: Ratio<A, B>,
     rhs: Ratio<B, C>
 ) -> Ratio<A, C> {
-    do throws(Ratio<A, B>.Error) { return try lhs.composed(with: rhs) } catch { preconditionFailure() }
+    Ratio<A, C>(lhs.value.multiplied(by: rhs.value))
 }
 
 public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, Input: Carrier.`Protocol`>(
     lhs: Ratio<A, B>,
     rhs: Input
-) -> Tagged<B, Cardinal> where Input.Domain == A, Input.Underlying == Cardinal {
-    do throws(Ratio<A, B>.Error) { return try lhs.applying(to: rhs) } catch { preconditionFailure() }
+) throws(Ratio<A, B>.Error) -> Tagged<B, Cardinal> where Input.Domain == A, Input.Underlying == Cardinal {
+    try lhs.applying(to: rhs)
 }
 
 public func * <A: ~Copyable & ~Escapable, B: ~Copyable & ~Escapable, Input: Carrier.`Protocol`>(
     lhs: Input,
     rhs: Ratio<A, B>
-) -> Tagged<B, Cardinal> where Input.Domain == A, Input.Underlying == Cardinal {
-    rhs * lhs
+) throws(Ratio<A, B>.Error) -> Tagged<B, Cardinal> where Input.Domain == A, Input.Underlying == Cardinal {
+    try rhs * lhs
 }
 
 #if Ordinal

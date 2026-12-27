@@ -11,9 +11,9 @@
     >(
         lhs: Ratio<A, B>,
         rhs: Input
-    ) -> Tagged<B, Difference>
+    ) throws(Ratio<A, B>.Error) -> Tagged<B, Difference>
     where Input.Domain == A, Input.Underlying == Difference {
-        do { return try lhs.applying(to: rhs) } catch { preconditionFailure() }
+        try lhs.applying(to: rhs)
     }
 
     @inlinable
@@ -24,8 +24,8 @@
     >(
         lhs: Input,
         rhs: Ratio<A, B>
-    ) -> Tagged<B, Difference>
+    ) throws(Ratio<A, B>.Error) -> Tagged<B, Difference>
     where Input.Domain == A, Input.Underlying == Difference {
-        rhs * lhs
+        try rhs * lhs
     }
 #endif

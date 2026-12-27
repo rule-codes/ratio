@@ -46,11 +46,21 @@
         let value = Offset<A>(Difference.negative(magnitude(3)))
         let ratio = Ratio<A, B>(Int(-4))
         let exact: Tagged<B, Difference> = try ratio.multiply.exact(by: value)
-        let forward: Tagged<B, Difference> = ratio * value
-        let reverse: Tagged<B, Difference> = value * ratio
+        let forward: Tagged<B, Difference> = try ratio * value
+        let reverse: Tagged<B, Difference> = try value * ratio
         #expect(exact.underlying == .positive(magnitude(12)))
         #expect(forward == exact)
         #expect(reverse == exact)
+    }
+
+    @Test func `difference operators fail for an offset that has no exact product`() throws {
+        let half = try Ratio<A, B>(numerator: 1, denominator: 2)
+        let odd = Offset<A>(Difference(-5))
+        #expect(throws: Ratio<A, B>.Error.inexact) { try half * odd }
+        #expect(throws: Ratio<A, B>.Error.inexact) { try odd * half }
+        let maximum = Offset<A>(Difference.negative(magnitude(.max)))
+        #expect(throws: Ratio<A, B>.Error.overflow) { try Ratio<A, B>(2 as Int) * maximum }
+        #expect(throws: Ratio<A, B>.Error.overflow) { try maximum * Ratio<A, B>(2 as Int) }
     }
 
     @Test func `full-width scaling and zero normalization are exact`() throws {

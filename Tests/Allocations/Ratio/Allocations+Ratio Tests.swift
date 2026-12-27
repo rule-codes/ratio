@@ -8,26 +8,16 @@
     import Testing
 
     extension Allocations {
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let rational: Rational = Self.fraction(3, 4)
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let ratio: Ratio<Swift.Int, Swift.Int> = Ratio(Self.fraction(3, 4))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let other: Ratio<Swift.Int, Swift.Int> = Ratio(Self.fraction(8, 3))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let count: Swift.Int128 = 8
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let tagged: Tagged<Swift.Int, Rational> = Tagged(_unchecked: Self.fraction(5, 6))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let taggedCount: Tagged<Swift.Int, Swift.Int128> = 8
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let numerator: Swift.UInt128 = 6
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let denominator: Swift.UInt128 = 8
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let three: Swift.Int = 3
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let whole: Ratio<Swift.Int, Swift.Int> = Ratio(Rational(3))
+        static let rational: Rational = Self.fraction(3, 4)
+        static let ratio: Ratio<Swift.Int, Swift.Int> = Ratio(Self.fraction(3, 4))
+        static let other: Ratio<Swift.Int, Swift.Int> = Ratio(Self.fraction(8, 3))
+        static let count: Swift.Int128 = 8
+        static let tagged: Tagged<Swift.Int, Rational> = Tagged(_unchecked: Self.fraction(5, 6))
+        static let taggedCount: Tagged<Swift.Int, Swift.Int128> = 8
+        static let numerator: Swift.UInt128 = 6
+        static let denominator: Swift.UInt128 = 8
+        static let three: Swift.Int = 3
+        static let whole: Ratio<Swift.Int, Swift.Int> = Ratio(Rational(3))
 
         static func fraction(_ numerator: Swift.UInt128, _ denominator: Swift.UInt128) -> Rational {
             do throws(Rational.Error) {
@@ -160,10 +150,8 @@
             }
         }
 
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let taggedCardinal: Tagged<Swift.Int, Cardinal> = Tagged(_unchecked: Cardinal(UInt(4)))
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let taggedDifference: Tagged<Swift.Int, Difference> = Tagged(-4)
+        static let taggedCardinal: Tagged<Swift.Int, Cardinal> = Tagged(_unchecked: Cardinal(UInt(4)))
+        static let taggedDifference: Tagged<Swift.Int, Difference> = Tagged(-4)
 
         @Test
         func `Ratio.applying(to: Input) scales a tagged cardinal`() {
@@ -211,6 +199,42 @@
             Self.record("Property.exact(by: Ratio<B, C>)", expected: 11) {
                 do throws(Ratio<Swift.Int, Swift.Int>.Error) {
                     Benchmark.consume(try Self.ratio.multiply.exact(by: Self.other))
+                } catch {}
+            }
+        }
+
+        @Test
+        func `*(_:_:) multiplies a ratio by a tagged cardinal`() {
+            Self.record("*(_:_:)", expected: 0) {
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.ratio * Self.taggedCardinal as Tagged<Swift.Int, Cardinal>)
+                } catch {}
+            }
+        }
+
+        @Test
+        func `*(_:_:) multiplies a tagged cardinal by a ratio`() {
+            Self.record("*(_:_:)", expected: 0) {
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.taggedCardinal * Self.ratio as Tagged<Swift.Int, Cardinal>)
+                } catch {}
+            }
+        }
+
+        @Test
+        func `*(_:_:) multiplies a ratio by a tagged difference`() {
+            Self.record("*(_:_:)", expected: 0) {
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.ratio * Self.taggedDifference as Tagged<Swift.Int, Difference>)
+                } catch {}
+            }
+        }
+
+        @Test
+        func `*(_:_:) multiplies a tagged difference by a ratio`() {
+            Self.record("*(_:_:)", expected: 0) {
+                do throws(Ratio<Swift.Int, Swift.Int>.Error) {
+                    Benchmark.consume(try Self.taggedDifference * Self.ratio as Tagged<Swift.Int, Difference>)
                 } catch {}
             }
         }
