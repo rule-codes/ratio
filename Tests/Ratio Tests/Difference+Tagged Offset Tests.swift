@@ -81,32 +81,32 @@
         }
 
         @Test
-        func `addition on tagged`() {
+        func `addition on tagged`() throws {
             let a: Tagged<Element, Ordinal>.Offset = 3
             let b: Tagged<Element, Ordinal>.Offset = 4
-            let sum = a + b
+            let sum = try a + b
             #expect(sum.underlying == Difference(7))
         }
 
         @Test
-        func `subtraction on tagged`() {
+        func `subtraction on tagged`() throws {
             let a: Tagged<Element, Ordinal>.Offset = 5
             let b: Tagged<Element, Ordinal>.Offset = 2
-            let diff = a - b
+            let diff = try a - b
             #expect(diff.underlying == Difference(3))
         }
 
         @Test
-        func `compound addition on tagged`() {
+        func `compound addition on tagged`() throws {
             var a: Tagged<Element, Ordinal>.Offset = 5
-            a += Tagged<Element, Ordinal>.Offset(3)
+            try a += Tagged<Element, Ordinal>.Offset(3)
             #expect(a.underlying == Difference(8))
         }
 
         @Test
-        func `compound subtraction on tagged`() {
+        func `compound subtraction on tagged`() throws {
             var a: Tagged<Element, Ordinal>.Offset = 5
-            a -= Tagged<Element, Ordinal>.Offset(3)
+            try a -= Tagged<Element, Ordinal>.Offset(3)
             #expect(a.underlying == Difference(2))
         }
 
