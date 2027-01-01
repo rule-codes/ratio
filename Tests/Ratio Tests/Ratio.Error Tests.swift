@@ -1,5 +1,6 @@
 import Cardinal
 import Ratio
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -35,7 +36,7 @@ extension `Ratio.Error Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `conversion errors cross tasks without requiring sendable domain tags`() async {
             typealias Conversion = Ratio<Source, Destination>
             let error = await Task.detached { () -> Conversion.Error? in

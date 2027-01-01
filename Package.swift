@@ -41,6 +41,7 @@ let package = Package(
             url: "https://github.com/rule-codes/carrier",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -72,6 +73,7 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Ordinal"])),
                 .product(name: "Property", package: "property"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Ratio Tests"
         ),
