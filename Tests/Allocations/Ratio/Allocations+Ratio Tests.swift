@@ -150,7 +150,7 @@
             }
         }
 
-        static let taggedCardinal: Tagged<Swift.Int, Cardinal> = Tagged(_unchecked: Cardinal(UInt(4)))
+        static let taggedCardinal: Tagged<Swift.Int, Cardinal> = Tagged(_unchecked: Cardinal(4))
         static let taggedDifference: Tagged<Swift.Int, Difference> = Tagged(-4)
 
         @Test

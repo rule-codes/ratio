@@ -145,7 +145,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         let scaled: UInt128
         do throws(Rational.Error) { scaled = try value.applying(to: UInt128(UInt(count))) } catch { throw Error(error) }
         guard let result = UInt(exactly: scaled) else { throw .overflow }
-        return Tagged<To, Cardinal>(_unchecked: Cardinal(result))
+        return Tagged<To, Cardinal>(result)
     }
 
     public func applying<Input: Carrier.`Protocol`>(
@@ -159,7 +159,7 @@ extension Ratio where From: ~Copyable & ~Escapable, To: ~Copyable & ~Escapable {
         return Tagged<To, Difference>(
             _unchecked: Difference(
                 polarity: scaled < 0 ? .negative : .positive,
-                magnitude: Difference.Magnitude(Cardinal(magnitude))
+                magnitude: Difference.Magnitude(magnitude)
             )
         )
     }

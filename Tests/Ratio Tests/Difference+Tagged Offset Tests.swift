@@ -42,21 +42,21 @@
 
         @Test
         func `construction from tagged cardinal`() {
-            let count = Tagged<Element, Cardinal>(_unchecked: Cardinal(UInt(7)))
+            let count = Tagged<Element, Cardinal>(7)
             let offset = Tagged<Element, Difference>(count)
             #expect(offset.underlying == Difference(7))
         }
 
         @Test
         func `construction from ordinal protocol`() {
-            let position = Tagged<Element, Ordinal>(_unchecked: Ordinal(UInt(5)))
+            let position = Tagged<Element, Ordinal>(5)
             let offset = Tagged<Element, Difference>(position)
             #expect(offset.underlying == Difference(5))
         }
 
         @Test
         func `construction from zero`() {
-            let position = Tagged<Element, Ordinal>(_unchecked: Ordinal(UInt(5)))
+            let position = Tagged<Element, Ordinal>(5)
             let offset = Tagged<Element, Difference>(fromZero: position)
             #expect(offset.underlying == Difference(5))
         }
@@ -120,33 +120,33 @@
         func `magnitude of positive tagged offset`() {
             let offset: Tagged<Element, Ordinal>.Offset = 5
             let magnitude: Tagged<Element, Cardinal> = offset.magnitude.map { $0.value }
-            #expect(magnitude.underlying == Cardinal(UInt(5)))
+            #expect(magnitude.underlying == Cardinal(5))
         }
 
         @Test
         func `magnitude of negative tagged offset`() {
             let offset: Tagged<Element, Ordinal>.Offset = -5
             let magnitude: Tagged<Element, Cardinal> = offset.magnitude.map { $0.value }
-            #expect(magnitude.underlying == Cardinal(UInt(5)))
+            #expect(magnitude.underlying == Cardinal(5))
         }
 
         @Test
         func `tagged cardinal from non negative tagged vector`() throws(Cardinal.Error) {
             let offset: Tagged<Element, Ordinal>.Offset = 5
             let count: Tagged<Element, Cardinal> = try Tagged<Element, Cardinal>(offset)
-            #expect(count.underlying == Cardinal(UInt(5)))
+            #expect(count.underlying == Cardinal(5))
         }
 
         @Test
         func `vector less than cardinal same domain`() {
             let offset: Tagged<Element, Ordinal>.Offset = 3
-            let count = Tagged<Element, Cardinal>(_unchecked: Cardinal(UInt(5)))
+            let count = Tagged<Element, Cardinal>(5)
             #expect(offset < count)
         }
 
         @Test
         func `cardinal less than vector same domain`() {
-            let count = Tagged<Element, Cardinal>(_unchecked: Cardinal(UInt(3)))
+            let count = Tagged<Element, Cardinal>(3)
             let offset: Tagged<Element, Ordinal>.Offset = 5
             #expect(count < offset)
         }
@@ -154,7 +154,7 @@
         @Test
         func `vector equal to cardinal at zero`() {
             let offset: Tagged<Element, Ordinal>.Offset = .zero
-            let count = Tagged<Element, Cardinal>(_unchecked: Cardinal(UInt(0)))
+            let count = Tagged<Element, Cardinal>(0)
             #expect(offset <= count)
             #expect(offset >= count)
         }
@@ -162,20 +162,20 @@
         @Test
         func `negative vector less than any cardinal`() {
             let offset: Tagged<Element, Ordinal>.Offset = -1
-            let count = Tagged<Element, Cardinal>(_unchecked: Cardinal(UInt(0)))
+            let count = Tagged<Element, Cardinal>(0)
             #expect(offset < count)
         }
 
         @Test
         func `ratio scales tagged cardinal exactly`() throws {
             let ratio = Ratio<Element, Other>(3 as Int)
-            let count = Tagged<Element, Cardinal>(_unchecked: Cardinal(UInt(4)))
+            let count = Tagged<Element, Cardinal>(4)
 
             let forward: Tagged<Other, Cardinal> = try ratio.applying(to: count)
             let reverse: Tagged<Other, Cardinal> = try ratio.multiply.exact(by: count)
 
-            #expect(forward.underlying == Cardinal(UInt(12)))
-            #expect(reverse.underlying == Cardinal(UInt(12)))
+            #expect(forward.underlying == Cardinal(12))
+            #expect(reverse.underlying == Cardinal(12))
         }
 
         @Test
